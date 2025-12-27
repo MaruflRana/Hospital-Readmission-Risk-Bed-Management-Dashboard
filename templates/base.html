@@ -1,0 +1,164 @@
+{% load static %}
+<!doctype html>
+<html lang="en" data-bs-theme="light">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#0b1220" />
+  <title>{% block title %}Hospital{% endblock %}</title>
+
+  <!-- Set theme early to avoid flash -->
+  <script>
+    (function () {
+      try {
+        const stored = localStorage.getItem("theme");
+        const prefersDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+        const theme = stored || (prefersDark ? "dark" : "light");
+        document.documentElement.setAttribute("data-bs-theme", theme);
+      } catch (e) {}
+    })();
+  </script>
+
+  <!-- Bootstrap (CDN) -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+
+  <!-- App styles -->
+  <link rel="stylesheet" href="{% static 'hospital/app.css' %}">
+  {% block extra_head %}{% endblock %}
+</head>
+
+<body class="app-body">
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <nav class="navbar app-nav navbar-expand-lg sticky-top">
+    <div class="container">
+      <a class="navbar-brand d-flex align-items-center gap-2" href="{% url 'home' %}">
+        <span class="brand-mark">
+          <i class="bi bi-hospital"></i>
+        </span>
+        <span class="fw-semibold">Hospital</span>
+      </a>
+
+      <div class="d-flex align-items-center gap-2 ms-auto">
+        <button id="themeToggle" class="btn btn-sm btn-ghost" type="button" aria-label="Toggle theme">
+          <i class="bi bi-moon-stars-fill"></i>
+        </button>
+
+        <button class="navbar-toggler" type="button" data-bs-toggle="offcanvas" data-bs-target="#appOffcanvas" aria-controls="appOffcanvas" aria-label="Open menu">
+          <span class="navbar-toggler-icon"></span>
+        </button>
+      </div>
+
+      <div class="offcanvas offcanvas-end" tabindex="-1" id="appOffcanvas" aria-labelledby="appOffcanvasLabel">
+        <div class="offcanvas-header">
+          <h5 class="offcanvas-title d-flex align-items-center gap-2" id="appOffcanvasLabel">
+            <span class="brand-mark brand-mark-sm"><i class="bi bi-hospital"></i></span>
+            Menu
+          </h5>
+          <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Close"></button>
+        </div>
+
+        <div class="offcanvas-body">
+          <ul class="navbar-nav ms-lg-auto align-items-lg-center gap-lg-1">
+            {% if user.is_authenticated %}
+              <li class="nav-item">
+                <a class="nav-link" href="{% url 'home' %}">
+                  <i class="bi bi-speedometer2 me-2"></i> Dashboard
+                </a>
+              </li>
+              <li class="nav-item">
+                <a class="nav-link" href="{% url 'bed_board' %}">
+                  <i class="bi bi-grid-3x3-gap me-2"></i> Bed Board
+                </a>
+              </li>
+              <li class="nav-item">
+                <a class="nav-link" href="{% url 'discharge_list' %}">
+                  <i class="bi bi-box-arrow-up-right me-2"></i> Discharge
+                </a>
+              </li>
+              <li class="nav-item">
+                <a class="nav-link" href="/admin/">
+                  <i class="bi bi-gear me-2"></i> Admin
+                </a>
+              </li>
+
+              <li class="nav-item mt-2 mt-lg-0 ms-lg-2">
+                <div class="user-chip d-none d-lg-flex">
+                  <span class="user-dot">{{ user.username|slice:":1"|upper }}</span>
+                  <div class="lh-sm">
+                    <div class="fw-semibold small">{{ user.username }}</div>
+                    {% with grp=user.groups.all|first %}
+                      <div class="text-muted tiny">{% if grp %}{{ grp.name }}{% else %}User{% endif %}</div>
+                    {% endwith %}
+                  </div>
+                </div>
+              </li>
+
+              <li class="nav-item ms-lg-2">
+                <form method="post" action="{% url 'logout' %}" class="d-grid">
+                  {% csrf_token %}
+                  <button class="btn btn-accent btn-sm px-3 fw-semibold" type="submit">
+                    <i class="bi bi-box-arrow-right me-1"></i> Logout
+                  </button>
+                </form>
+              </li>
+            {% else %}
+              <li class="nav-item">
+                <a class="btn btn-accent btn-sm px-3 fw-semibold" href="{% url 'login' %}">
+                  <i class="bi bi-door-open me-1"></i> Login
+                </a>
+              </li>
+            {% endif %}
+          </ul>
+
+          {% if user.is_authenticated %}
+          <div class="d-lg-none mt-3 p-3 rounded-4 border bg-body-tertiary">
+            <div class="d-flex align-items-center gap-2">
+              <span class="user-dot">{{ user.username|slice:":1"|upper }}</span>
+              <div class="lh-sm">
+                <div class="fw-semibold">{{ user.username }}</div>
+                {% with grp=user.groups.all|first %}
+                  <div class="text-muted small">{% if grp %}{{ grp.name }}{% else %}User{% endif %}</div>
+                {% endwith %}
+              </div>
+            </div>
+          </div>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <main id="main" class="container py-4">
+    {% if messages %}
+      <div class="stack mb-3">
+        {% for message in messages %}
+          <div class="alert alert-{{ message.tags }} app-alert shadow-sm mb-2" role="alert">
+            <div class="d-flex align-items-start gap-2">
+              <i class="bi bi-info-circle mt-1"></i>
+              <div class="flex-grow-1">{{ message }}</div>
+              <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+          </div>
+        {% endfor %}
+      </div>
+    {% endif %}
+
+    <div class="page-wrap" data-animate="fade">
+      {% block content %}{% endblock %}
+    </div>
+  </main>
+
+  <footer class="container pb-4">
+    <div class="footer-line">
+      <span class="text-muted small">© {% now "Y" %} Hospital Dashboard</span>
+      <span class="text-muted small d-none d-sm-inline">Role-based • Clean UI • Fast workflow</span>
+    </div>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="{% static 'hospital/app.js' %}"></script>
+  {% block extra_js %}{% endblock %}
+</body>
+</html>

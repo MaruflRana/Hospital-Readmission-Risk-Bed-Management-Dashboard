@@ -1,0 +1,94 @@
+{% extends "base.html" %}
+{% block title %}Bed Board{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-3 mb-4">
+  <div>
+    <div class="text-muted small mb-1">Operations</div>
+    <h2 class="mb-1 fw-bold">Bed Board</h2>
+    <div class="text-muted">Live occupancy overview by ward.</div>
+  </div>
+
+  <div class="d-flex gap-2">
+    <a class="btn btn-outline-secondary" href="{% url 'home' %}">
+      <i class="bi bi-arrow-left me-1"></i> Dashboard
+    </a>
+    <a class="btn btn-outline-secondary" href="/admin/">
+      <i class="bi bi-gear me-1"></i> Admin
+    </a>
+  </div>
+</div>
+
+{% for ward in wards %}
+  <section class="card shadow-sm border-0 mb-4" style="border-radius: var(--app-radius);" data-animate="fade">
+    <div class="card-header bg-transparent border-0 pt-4 px-4 pb-2">
+      <div class="d-flex align-items-start justify-content-between gap-3">
+        <div class="d-flex align-items-center gap-2">
+          <span class="brand-mark brand-mark-sm"><i class="bi bi-building"></i></span>
+          <div>
+            <div class="fw-semibold fs-5">{{ ward.name }}</div>
+            <div class="text-muted small">
+              Code: <b>{{ ward.code }}</b>{% if ward.floor is not None %} · Floor: <b>{{ ward.floor }}</b>{% endif %}
+            </div>
+          </div>
+        </div>
+        <span class="badge text-bg-light border">
+          <i class="bi bi-grid-3x3-gap me-1"></i> {{ ward.beds.count }} beds
+        </span>
+      </div>
+    </div>
+
+    <div class="card-body px-4 pb-4 pt-3">
+      <div class="row g-3">
+        {% for bed in ward.beds.all %}
+          {% with active=bed.active_admissions %}
+          <div class="col-12 col-sm-6 col-md-4 col-lg-3">
+            <div class="bed-tile {% if active %}is-occupied{% else %}is-free{% endif %}" data-animate="rise">
+              <div class="bed-tile__top">
+                <div>
+                  <div class="bed-num">Bed {{ bed.bed_number }}</div>
+                  <div class="bed-type">{{ bed.get_bed_type_display }}</div>
+                </div>
+                <div class="status-pill">
+                  {% if active %}
+                    <i class="bi bi-x-circle-fill text-danger"></i> Occupied
+                  {% else %}
+                    <i class="bi bi-check-circle-fill text-success"></i> Free
+                  {% endif %}
+                </div>
+              </div>
+
+              {% if active %}
+                {% with adm=active.0 %}
+                  <div class="bed-tile__mid">
+                    <div class="meta"><span class="k">Patient</span><span class="v">{{ adm.patient.full_name }}</span></div>
+                    <div class="meta"><span class="k">MRN</span><span class="v">{{ adm.patient.mrn }}</span></div>
+                    {% if adm.attending_doctor %}
+                      <div class="meta"><span class="k">Doctor</span><span class="v">{{ adm.attending_doctor.username }}</span></div>
+                    {% endif %}
+                  </div>
+                  <div class="bed-tile__actions">
+                    <a class="btn btn-sm btn-outline-secondary w-100" href="{% url 'discharge_list' %}">
+                      <i class="bi bi-box-arrow-up-right me-1"></i> Go to Discharge
+                    </a>
+                  </div>
+                {% endwith %}
+              {% else %}
+                <div class="bed-tile__mid small text-muted">Ready for admission.</div>
+                <div class="bed-tile__actions">
+                  <a class="btn btn-sm btn-light w-100" href="{% url 'admit' bed.id %}">
+                    <i class="bi bi-person-plus me-1"></i> Admit
+                  </a>
+                </div>
+              {% endif %}
+            </div>
+          </div>
+          {% endwith %}
+        {% empty %}
+          <div class="text-muted px-2">No beds in this ward.</div>
+        {% endfor %}
+      </div>
+    </div>
+  </section>
+{% endfor %}
+{% endblock %}

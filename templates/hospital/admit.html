@@ -1,0 +1,116 @@
+{% extends "base.html" %}
+{% block title %}Admit{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-3 mb-4">
+  <div>
+    <div class="text-muted small mb-1">Admissions</div>
+    <h2 class="mb-1 fw-bold">Admit Patient</h2>
+    <div class="text-muted">
+      Ward: <b>{{ bed.ward.name }}</b> ({{ bed.ward.code }}) · Bed: <b>{{ bed.bed_number }}</b>
+    </div>
+  </div>
+
+  <div class="d-flex gap-2">
+    <a class="btn btn-outline-secondary" href="{% url 'bed_board' %}">
+      <i class="bi bi-arrow-left me-1"></i> Back to Bed Board
+    </a>
+  </div>
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-7">
+    <div class="card shadow-sm border-0" style="border-radius: var(--app-radius);" data-animate="fade">
+      <div class="card-body p-4">
+        <div class="d-flex align-items-center justify-content-between mb-3">
+          <div class="fw-semibold">Admission Form</div>
+          <span class="badge text-bg-light border">
+            <i class="bi bi-bed me-1"></i> Bed {{ bed.bed_number }}
+          </span>
+        </div>
+
+        <form method="post" class="vstack gap-3">
+          {% csrf_token %}
+
+          <div>
+            <label class="form-label fw-semibold">Patient <span class="text-danger">*</span></label>
+            <select class="form-select" name="patient_id" required>
+              <option value="">-- select --</option>
+              {% for p in patients %}
+                <option value="{{ p.id }}">{{ p.full_name }} ({{ p.mrn }})</option>
+              {% endfor %}
+            </select>
+            <div class="form-text">Choose an existing patient from your system.</div>
+          </div>
+
+          <div>
+            <label class="form-label fw-semibold">Attending doctor (optional)</label>
+            <select class="form-select" name="attending_doctor_id">
+              <option value="">-- none --</option>
+              {% for d in doctors %}
+                <option value="{{ d.id }}">{{ d.username }}</option>
+              {% endfor %}
+            </select>
+          </div>
+
+          <div class="row g-3">
+            <div class="col-md-6">
+              <label class="form-label fw-semibold">Diagnosis</label>
+              <input class="form-control" name="diagnosis" placeholder="e.g., Fever / Injury / Surgery follow-up" />
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-semibold">Quick note</label>
+              <input class="form-control" name="notes_short" placeholder="e.g., Needs observation" />
+            </div>
+          </div>
+
+          <div>
+            <label class="form-label fw-semibold">Notes (optional)</label>
+            <textarea class="form-control" name="notes" rows="4" placeholder="Write additional details, instructions, or observations..."></textarea>
+          </div>
+
+          <div class="d-flex flex-column flex-sm-row gap-2 pt-2">
+            <button class="btn btn-primary fw-semibold" type="submit">
+              <i class="bi bi-person-check me-1"></i> Admit
+            </button>
+            <a class="btn btn-outline-secondary" href="{% url 'bed_board' %}">
+              Cancel
+            </a>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-5">
+    <div class="card shadow-sm border-0" style="border-radius: var(--app-radius);" data-animate="fade">
+      <div class="card-body p-4">
+        <div class="d-flex align-items-center gap-2 mb-2">
+          <span class="brand-mark brand-mark-sm"><i class="bi bi-clipboard2-check"></i></span>
+          <div class="fw-semibold">Admission Checklist</div>
+        </div>
+        <div class="text-muted small mb-3">
+          Keep it consistent so your discharge workflow stays clean.
+        </div>
+
+        <ul class="list-unstyled small mb-0">
+          <li class="d-flex gap-2 mb-2"><i class="bi bi-check2-circle text-success mt-1"></i><span>Pick the correct patient (MRN matters).</span></li>
+          <li class="d-flex gap-2 mb-2"><i class="bi bi-check2-circle text-success mt-1"></i><span>Assign doctor if available (helps tracking).</span></li>
+          <li class="d-flex gap-2 mb-2"><i class="bi bi-check2-circle text-success mt-1"></i><span>Add a short diagnosis for reporting.</span></li>
+          <li class="d-flex gap-2"><i class="bi bi-check2-circle text-success mt-1"></i><span>Optional notes for the nursing team.</span></li>
+        </ul>
+
+        <hr class="my-4">
+
+        <div class="p-3 rounded-4 border bg-body-tertiary">
+          <div class="fw-semibold mb-1">You’re admitting to</div>
+          <div class="text-muted small">Ward</div>
+          <div class="fw-semibold">{{ bed.ward.name }} ({{ bed.ward.code }})</div>
+          <div class="text-muted small mt-2">Bed</div>
+          <div class="fw-semibold">Bed {{ bed.bed_number }} · {{ bed.get_bed_type_display }}</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
